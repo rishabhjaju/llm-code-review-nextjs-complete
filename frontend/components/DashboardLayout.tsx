@@ -228,15 +228,6 @@ export default function DashboardLayout() {
 
           <div className="flex items-center gap-3">
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowMetrics(!showMetrics)}
-              disabled={!currentFile}
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              {showMetrics ? 'Hide' : 'Show'} Metrics
-            </Button>
-            <Button
               variant="secondary"
               size="sm"
               onClick={handleSaveFile}

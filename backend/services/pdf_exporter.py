@@ -118,22 +118,68 @@ def build_pdf_report(analysis: Dict[str, Any]) -> bytes:
         story.append(Paragraph('No issues found.', normal))
     story.append(Spacer(1, 12))
 
-    # Library docs links
+    # Library docs links - present as a table with clickable URLs, source and confidence
     docs_links = analysis.get('docs_links') or []
+    raw_docs = analysis.get('docs') or []
     story.append(Paragraph('Library Documentation', h2))
     story.append(Spacer(1, 6))
     if docs_links:
+        # Build table header
+        data = [
+            [Paragraph('<b>Name</b>', small), Paragraph('<b>Source</b>', small), Paragraph('<b>Confidence</b>', small), Paragraph('<b>URL</b>', small), Paragraph('<b>Snippet</b>', small)]
+        ]
         for dl in docs_links:
-            name = dl.get('name') or dl.get('id') or 'Library'
-            url = dl.get('canonical_url') or dl.get('url')
-            snippet = dl.get('snippet') or ''
-            story.append(Paragraph(f'<b>{name}</b>', normal))
-            if url:
-                # clickable link
-                story.append(Paragraph(f'<a href="{url}">{url}</a>', small))
-            if snippet:
-                story.append(Paragraph(snippet, normal))
-            story.append(Spacer(1, 6))
+            try:
+                name = dl.get('name') or dl.get('id') or 'Library'
+                source = dl.get('source') or 'unknown'
+                conf = dl.get('confidence')
+                conf_display = f"{round((conf or 0) * 100)}%" if isinstance(conf, (int, float)) else (str(conf) if conf is not None else '-')
+                url = dl.get('canonical_url') or dl.get('url')
+                snippet = dl.get('snippet') or ''
+
+                url_cell = Paragraph(f'<a href="{url}">{url}</a>', small) if url else Paragraph('-', small)
+                snippet_cell = Paragraph(snippet, normal) if snippet else Paragraph('-', small)
+
+                data.append([
+                    Paragraph(str(name), normal),
+                    Paragraph(str(source), small),
+                    Paragraph(conf_display, small),
+                    url_cell,
+                    snippet_cell
+                ])
+            except Exception:
+                # skip problematic entry
+                continue
+
+        t = Table(data, colWidths=[1.5 * inch, 1.0 * inch, 0.8 * inch, 3.0 * inch, 2.0 * inch])
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#F3F4F6')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(t)
+        story.append(Spacer(1, 6))
+    elif raw_docs:
+        # Fallback: print raw docs entries
+        for d in raw_docs:
+            try:
+                if isinstance(d, dict):
+                    name = d.get('name') or d.get('title') or d.get('library') or 'Library'
+                    snippet = d.get('snippet') or d.get('description') or ''
+                    url = d.get('url')
+                    story.append(Paragraph(f'<b>{name}</b>', normal))
+                    if url:
+                        story.append(Paragraph(f'<a href="{url}">{url}</a>', small))
+                    if snippet:
+                        story.append(Paragraph(snippet, normal))
+                else:
+                    s = str(d)
+                    story.append(Paragraph(s, normal))
+                story.append(Spacer(1, 6))
+            except Exception:
+                continue
     else:
         story.append(Paragraph('No library documentation links found.', normal))
 

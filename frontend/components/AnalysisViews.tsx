@@ -43,7 +43,7 @@ function commentCardClass(s: string | null | undefined) {
                </div>
              )}
            </div>
-           <div className="text-right flex flex-col items-end gap-2">
+           {/* <div className="text-right flex flex-col items-end gap-2">
              <div>
                {analysis.llm_disabled ? (
                  <div className="text-xs text-red-600">LLM features disabled ({analysis.llm_disabled_key_source ?? 'unknown'})</div>
@@ -51,8 +51,7 @@ function commentCardClass(s: string | null | undefined) {
                  <div className="text-xs text-green-600">LLM features enabled</div>
                )}
              </div>
-            {/* Export button moved to the navbar for accessibility */}
-           </div>
+           </div> */}
          </div>
        </div>
      </div>
